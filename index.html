@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ONIVIO | Renovación Tecnológica Inteligente</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .hero-bg {
+            background-color: #0f172a;
+            background-image: radial-gradient(at 0% 0%, hsla(253,16%,7%,1) 0, transparent 50%), radial-gradient(at 50% 0%, hsla(225,39%,30%,1) 0, transparent 50%), radial-gradient(at 100% 0%, hsla(339,49%,30%,1) 0, transparent 50%);
+        }
+        
+        /* Animación para el fondo dinámico */
+        @keyframes blob {
+            0% { transform: translate(0px, 0px) scale(1); }
+            33% { transform: translate(30px, -50px) scale(1.1); }
+            66% { transform: translate(-20px, 20px) scale(0.9); }
+            100% { transform: translate(0px, 0px) scale(1); }
+        }
+        .animate-blob {
+            animation: blob 7s infinite;
+        }
+        .animation-delay-2000 {
+            animation-delay: 2s;
+        }
+        .animation-delay-4000 {
+            animation-delay: 4s;
+        }
+
+        /* Estilos del Modal */
+        .modal-open {
+            overflow: hidden;
+        }
+        .modal-backdrop {
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+        .modal-backdrop.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .modal-content {
+            transform: scale(0.95) translateY(10px);
+            opacity: 0;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .modal-backdrop.active .modal-content {
+            transform: scale(1) translateY(0);
+            opacity: 1;
+        }
+
+        /* Gradient Text */
+        .text-gradient {
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-image: linear-gradient(to right, #60a5fa, #34d399);
+        }
+
+        /* Product Card Hover Effect */
+        .product-card {
+            transition: all 0.3s ease;
+        }
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800">
+
+    <!-- Navbar con Glassmorphism -->
+    <nav class="fixed top-0 w-full z-50 bg-white/90 backdrop-blur-md border-b border-slate-200/50 shadow-sm transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <!-- Brand -->
+                <div class="flex items-center gap-2">
+                    <div class="bg-slate-900 text-white p-1.5 rounded-lg shadow-sm">
+                        <i data-lucide="cpu" class="h-5 w-5"></i>
+                    </div>
+                    <div class="flex flex-col">
+                        <span class="font-bold text-base leading-tight text-slate-900 tracking-tight">ONIVIO</span>
+                        <span class="text-[10px] text-emerald-600 font-bold tracking-widest uppercase">Hardware Renovado</span>
+                    </div>
+                </div>
+
+                <!-- Desktop Navigation -->
+                <div class="hidden md:flex items-center gap-2">
+                    <a href="#propuesta" class="px-3 py-2 text-xs font-medium text-slate-600 hover:text-blue-600 transition-all">Propuesta</a>
+                    <a href="#stock" class="px-3 py-2 text-xs font-medium text-slate-600 hover:text-blue-600 transition-all">Stock</a>
+                    <a href="#canje" class="px-3 py-2 text-xs font-medium text-slate-600 hover:text-blue-600 transition-all">Plan Canje</a>
+                    <button onclick="togglePaymentModal()" class="px-3 py-2 text-xs font-medium text-emerald-700 hover:bg-emerald-50 rounded-full transition-all flex items-center gap-1.5 border border-transparent hover:border-emerald-200">
+                        <i data-lucide="credit-card" class="w-3.5 h-3.5"></i> Pagos
+                    </button>
+                    <a href="#contact" class="bg-slate-900 hover:bg-slate-800 text-white px-4 py-2 rounded-full transition-all text-xs font-semibold shadow-lg hover:shadow-xl hover:-translate-y-0.5 flex items-center gap-2 ml-2">
+                        Cotizar <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                    </a>
+                </div>
+
+                <!-- Mobile Menu Button -->
+                <div class="md:hidden">
+                    <button onclick="toggleMobileMenu()" class="text-slate-600 p-2 hover:bg-slate-100 rounded-lg transition-colors focus:outline-none">
+                        <i id="mobileMenuIcon" data-lucide="menu" class="w-6 h-6"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Menu Panel -->
+        <div id="mobileMenu" class="hidden md:hidden absolute top-16 left-0 w-full bg-white/95 backdrop-blur-xl border-b border-slate-200 shadow-xl transition-all duration-300 origin-top">
+            <div class="px-4 py-6 space-y-4 flex flex-col">
+                <a href="#propuesta" onclick="toggleMobileMenu()" class="text-lg font-medium text-slate-700 hover:text-blue-600 py-2 border-b border-slate-100">
+                    Nuestra Propuesta
+                </a>
+                <a href="#stock" onclick="toggleMobileMenu()" class="text-lg font-medium text-slate-700 hover:text-blue-600 py-2 border-b border-slate-100">
+                    Ver Stock Disponible
+                </a>
+                <a href="#canje" onclick="toggleMobileMenu()" class="text-lg font-medium text-slate-700 hover:text-blue-600 py-2 border-b border-slate-100">
+                    Plan Canje
+                </a>
+                <button onclick="togglePaymentModal(); toggleMobileMenu()" class="text-left text-lg font-medium text-slate-700 hover:text-emerald-600 py-2 border-b border-slate-100 flex items-center gap-2">
+                    <i data-lucide="credit-card" class="w-5 h-5"></i> Ver Datos de Pago
+                </button>
+                <a href="#contact" onclick="toggleMobileMenu()" class="bg-slate-900 text-white text-center py-3 rounded-lg font-bold shadow-md hover:bg-slate-800 mt-4">
+                    Cotizar Actualización
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <div class="hero-bg text-white pt-32 pb-24 relative overflow-hidden">
+        <div class="absolute top-0 right-0 -mr-20 -mt-20 w-96 h-96 bg-purple-500 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob"></div>
+        <div class="absolute bottom-0 left-0 -ml-20 -mb-20 w-96 h-96 bg-emerald-500 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob animation-delay-2000"></div>
+
+        <div class="max-w-6xl mx-auto px-4 text-center relative z-10">
+            <span class="inline-block py-1 px-3 rounded-full bg-slate-800/50 border border-slate-600/50 text-emerald-300 text-xs font-bold uppercase tracking-wider mb-6 backdrop-blur-sm">
+                Somos un equipo de Técnicos Expertos
+            </span>
+            <h1 class="text-4xl md:text-6xl font-bold mb-6 leading-tight">
+                No gastes en equipos nuevos de plástico. <br>
+                <span class="text-gradient">Actualizate a Calidad Corporativa.</span>
+            </h1>
+            <p class="text-lg md:text-xl text-slate-300 mb-10 max-w-3xl mx-auto">
+                Reemplazamos tu PC lenta por equipos empresariales recuperados (Línea ThinkPad, Dell Latitude, HP Elite). 
+                Más potencia, materiales premium y menor costo. <strong>Y tomamos tu equipo actual en parte de pago.</strong>
+            </p>
+            <div class="flex flex-col sm:flex-row justify-center gap-4">
+                <a href="#canje" class="bg-emerald-500 text-white px-8 py-4 rounded-lg font-bold hover:bg-emerald-600 transition shadow-lg shadow-emerald-500/20 flex items-center justify-center gap-2">
+                    <i data-lucide="repeat" class="w-5 h-5"></i>
+                    Quiero el Plan Canje
+                </a>
+                <a href="#stock" class="bg-white/10 backdrop-blur-sm border border-slate-500/50 text-white px-8 py-4 rounded-lg font-bold hover:bg-white/20 transition flex items-center justify-center gap-2">
+                    Ver Equipos
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- SECCIÓN: COMPARATIVA -->
+    <div id="propuesta" class="py-20 bg-white border-b border-slate-100">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl font-bold text-slate-900">¿Por qué elegir nuestros Equipos Recuperados?</h2>
+                <p class="text-slate-600 mt-4 text-lg">La mayoría compra equipos nuevos de consumo masivo ("Hogar") sin saber que son desechables. Nosotros te ofrecemos equipos de línea "Corporativa" (Enterprise) reacondicionados a nuevo.</p>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-8 items-center">
+                <!-- Lado A: Lo que el cliente suele comprar -->
+                <div class="bg-red-50 p-8 rounded-2xl border border-red-100 opacity-75 grayscale hover:grayscale-0 transition-all duration-500">
+                    <div class="flex items-center gap-3 mb-4">
+                        <i data-lucide="shopping-cart" class="text-red-500 w-8 h-8"></i>
+                        <h3 class="text-xl font-bold text-slate-700">Notebook "Nueva" de Tienda</h3>
+                    </div>
+                    <ul class="space-y-3 text-slate-600">
+                        <li class="flex gap-2"><i data-lucide="x" class="text-red-400 w-5 h-5"></i> Construcción de plástico frágil.</li>
+                        <li class="flex gap-2"><i data-lucide="x" class="text-red-400 w-5 h-5"></i> Procesadores "Celeron" o básicos.</li>
+                        <li class="flex gap-2"><i data-lucide="x" class="text-red-400 w-5 h-5"></i> Bisagras que se rompen al año.</li>
+                        <li class="flex gap-2"><i data-lucide="x" class="text-red-400 w-5 h-5"></i> <strong>Precio Alto: $500 - $800 USD</strong></li>
+                    </ul>
+                </div>
+
+                <!-- Lado B: Nuestra Propuesta -->
+                <div class="bg-slate-900 text-white p-10 rounded-2xl shadow-2xl relative overflow-hidden transform md:scale-105 border border-slate-700">
+                    <div class="absolute top-0 right-0 bg-emerald-500 text-white text-xs font-bold px-3 py-1 rounded-bl-lg">RECOMENDADO</div>
+                    <div class="flex items-center gap-3 mb-6">
+                        <i data-lucide="shield-check" class="text-emerald-400 w-8 h-8"></i>
+                        <h3 class="text-2xl font-bold text-white">Nuestra Selección Corporativa</h3>
+                    </div>
+                    <ul class="space-y-4 mb-8">
+                        <li class="flex gap-3 items-start">
+                            <i data-lucide="check" class="text-emerald-400 w-5 h-5 mt-1"></i> 
+                            <span><strong>Chasis de Aleación:</strong> Magnesio o Aluminio (Resistentes a golpes).</span>
+                        </li>
+                        <li class="flex gap-3 items-start">
+                            <i data-lucide="check" class="text-emerald-400 w-5 h-5 mt-1"></i> 
+                            <span><strong>Potencia Real:</strong> Procesadores Intel Core i5/i7 vPro.</span>
+                        </li>
+                        <li class="flex gap-3 items-start">
+                            <i data-lucide="check" class="text-emerald-400 w-5 h-5 mt-1"></i> 
+                            <span><strong>Componentes Modulares:</strong> Fáciles de reparar y mejorar.</span>
+                        </li>
+                        <li class="flex gap-3 items-start">
+                            <i data-lucide="check" class="text-emerald-400 w-5 h-5 mt-1"></i> 
+                            <span class="text-emerald-300 font-bold text-lg">Costo: 40% a 60% menos que una nueva.</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SECCIÓN: STOCK DISPONIBLE (NUEVA) -->
+    <div id="stock" class="bg-slate-50 py-20 border-b border-slate-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <span class="text-blue-600 font-bold tracking-wider text-sm uppercase">Equipos Destacados</span>
+                <h2 class="text-3xl font-bold text-slate-900 mt-2">Consultar Stock Disponible</h2>
+                <p class="text-slate-600 mt-4 max-w-2xl mx-auto">
+                    Equipos corporativos grado A (Excelente estado), listos para trabajar. Todos con garantía de ONIVIO.
+                </p>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-8">
+                <!-- PRODUCTO 1: Lenovo M83 -->
+                <div class="product-card bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden flex flex-col">
+                    <div class="bg-white p-4 flex items-center justify-center relative h-48">
+                        <div class="absolute top-4 right-4 bg-emerald-500 text-white text-xs font-bold px-2 py-1 rounded z-10">Reacondicionado</div>
+                        <img src="https://http2.mlstatic.com/D_NQ_NP_2X_729962-MLA97789172034_112025-F.webp" alt="Lenovo Thinkcentre M83 Tiny" class="h-full w-full object-contain">
+                    </div>
+                    <div class="p-6 flex-grow flex flex-col">
+                        <div class="mb-4">
+                            <h3 class="text-lg font-bold text-slate-900 leading-tight">Lenovo Thinkcentre M83 Tiny</h3>
+                            <p class="text-sm text-slate-500 font-medium">Core i5 • 8GB RAM • 240GB SSD</p>
+                        </div>
+                        
+                        <div class="space-y-2 mb-6 text-sm text-slate-600 flex-grow">
+                            <div class="flex items-center gap-2"><i data-lucide="wifi" class="w-4 h-4 text-blue-500"></i> Wi-Fi + Bluetooth</div>
+                            <div class="flex items-center gap-2"><i data-lucide="speaker" class="w-4 h-4 text-blue-500"></i> Parlantes Integrados</div>
+                            <div class="flex items-center gap-2"><i data-lucide="layout-grid" class="w-4 h-4 text-blue-500"></i> Windows 11 Listo</div>
+                        </div>
+
+                        <div class="mt-auto border-t border-slate-100 pt-4 flex items-center justify-between">
+                            <span class="text-2xl font-bold text-slate-900">$420.000</span>
+                            <a href="https://wa.me/?text=Hola,%20me%20interesa%20la%20Lenovo%20M83%20Tiny%20de%20$420.000" target="_blank" class="bg-slate-900 hover:bg-slate-800 text-white p-2 rounded-lg transition">
+                                <i data-lucide="message-circle" class="w-5 h-5"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PRODUCTO 2: Dell Optiplex 3040 -->
+                <div class="product-card bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden flex flex-col">
+                    <div class="bg-white p-4 flex items-center justify-center relative h-48">
+                        <div class="absolute top-4 right-4 bg-emerald-500 text-white text-xs font-bold px-2 py-1 rounded z-10">Reacondicionado</div>
+                        <img src="https://http2.mlstatic.com/D_NQ_NP_2X_897946-MLA98416779138_112025-F.webp" alt="Dell Optiplex 3040 Micro" class="h-full w-full object-contain">
+                    </div>
+                    <div class="p-6 flex-grow flex flex-col">
+                        <div class="mb-4">
+                            <h3 class="text-lg font-bold text-slate-900 leading-tight">Dell Optiplex 3040 Micro</h3>
+                            <p class="text-sm text-slate-500 font-medium">Core i5 6ta • 8GB RAM • 240GB SSD</p>
+                        </div>
+                        
+                        <div class="space-y-2 mb-6 text-sm text-slate-600 flex-grow">
+                            <div class="flex items-center gap-2"><i data-lucide="cable" class="w-4 h-4 text-blue-500"></i> HDMI + DisplayPort</div>
+                            <div class="flex items-center gap-2"><i data-lucide="bluetooth" class="w-4 h-4 text-blue-500"></i> Conectividad Full</div>
+                            <div class="flex items-center gap-2"><i data-lucide="box" class="w-4 h-4 text-blue-500"></i> Incluye Accesorios</div>
+                        </div>
+
+                        <div class="mt-auto border-t border-slate-100 pt-4 flex items-center justify-between">
+                            <span class="text-2xl font-bold text-slate-900">$489.000</span>
+                            <a href="https://wa.me/?text=Hola,%20me%20interesa%20la%20Dell%20Optiplex%203040%20de%20$489.000" target="_blank" class="bg-slate-900 hover:bg-slate-800 text-white p-2 rounded-lg transition">
+                                <i data-lucide="message-circle" class="w-5 h-5"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PRODUCTO 3: Lenovo M710q -->
+                <div class="product-card bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden flex flex-col">
+                    <div class="bg-white p-4 flex items-center justify-center relative h-48">
+                        <div class="absolute top-4 right-4 bg-blue-500 text-white text-xs font-bold px-2 py-1 rounded z-10">Más Nuevo</div>
+                        <img src="https://http2.mlstatic.com/D_NQ_NP_2X_989034-MLA87063711005_072025-F.webp" alt="Lenovo Thinkcentre M710q" class="h-full w-full object-contain">
+                    </div>
+                    <div class="p-6 flex-grow flex flex-col">
+                        <div class="mb-4">
+                            <h3 class="text-lg font-bold text-slate-900 leading-tight">Lenovo Thinkcentre M710q</h3>
+                            <p class="text-sm text-slate-500 font-medium">Core i5 • 8GB RAM • 240GB SSD</p>
+                        </div>
+                        
+                        <div class="space-y-2 mb-6 text-sm text-slate-600 flex-grow">
+                            <div class="flex items-center gap-2"><i data-lucide="zap" class="w-4 h-4 text-blue-500"></i> Rendimiento Superior</div>
+                            <div class="flex items-center gap-2"><i data-lucide="hard-drive" class="w-4 h-4 text-blue-500"></i> SSD Alta Velocidad</div>
+                            <div class="flex items-center gap-2"><i data-lucide="layout" class="w-4 h-4 text-blue-500"></i> Windows Home</div>
+                        </div>
+
+                        <div class="mt-auto border-t border-slate-100 pt-4 flex items-center justify-between">
+                            <span class="text-2xl font-bold text-slate-900">$520.000</span>
+                            <a href="https://wa.me/?text=Hola,%20me%20interesa%20la%20Lenovo%20M710q%20Tiny" target="_blank" class="bg-slate-900 hover:bg-slate-800 text-white p-2 rounded-lg transition">
+                                <i data-lucide="message-circle" class="w-5 h-5"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+            
+            <div class="mt-12 text-center">
+                <a href="#contact" class="inline-flex items-center gap-2 text-blue-600 font-semibold hover:text-blue-800 transition">
+                    Ver listado completo de stock <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- SECCIÓN: PLAN CANJE -->
+    <div id="canje" class="bg-white py-20 border-y border-slate-200">
+        <div class="max-w-5xl mx-auto px-4 text-center">
+            <span class="text-emerald-600 font-bold tracking-wider text-sm uppercase">Economía Inteligente</span>
+            <h2 class="text-3xl md:text-4xl font-bold text-slate-900 mt-2 mb-12">¿Cómo funciona el Plan Canje?</h2>
+            
+            <div class="grid md:grid-cols-3 gap-8 relative">
+                <!-- Línea conectora (Desktop) -->
+                <div class="hidden md:block absolute top-12 left-0 w-full h-1 bg-slate-200 z-0"></div>
+
+                <!-- Paso 1 -->
+                <div class="relative z-10">
+                    <div class="w-24 h-24 bg-white rounded-full flex items-center justify-center mx-auto border-4 border-slate-200 shadow-sm mb-6">
+                        <i data-lucide="laptop" class="w-10 h-10 text-slate-400"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-900 mb-2">1. Traes tu equipo</h3>
+                    <p class="text-slate-600 text-sm">No importa si es lento o viejo. Analizamos sus componentes (RAM, Disco, Pantalla).</p>
+                </div>
+
+                <!-- Paso 2 -->
+                <div class="relative z-10">
+                    <div class="w-24 h-24 bg-white rounded-full flex items-center justify-center mx-auto border-4 border-blue-200 shadow-sm mb-6">
+                        <i data-lucide="search" class="w-10 h-10 text-blue-500"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-900 mb-2">2. Cotizamos</h3>
+                    <p class="text-slate-600 text-sm">Nuestro equipo técnico valora tu hardware y te damos un crédito inmediato.</p>
+                </div>
+
+                <!-- Paso 3 -->
+                <div class="relative z-10">
+                    <div class="w-24 h-24 bg-white rounded-full flex items-center justify-center mx-auto border-4 border-emerald-400 shadow-lg mb-6">
+                        <i data-lucide="arrow-up-circle" class="w-10 h-10 text-emerald-500"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-900 mb-2">3. Te llevás lo mejor</h3>
+                    <p class="text-slate-600 text-sm">Pagas solo la diferencia y te llevas un equipo corporativo de alto rendimiento.</p>
+                </div>
+            </div>
+
+            <div class="mt-16 bg-blue-600 rounded-2xl p-8 text-white flex flex-col md:flex-row items-center justify-between gap-6 shadow-xl">
+                <div class="text-left">
+                    <h4 class="text-2xl font-bold">¿Tenés una notebook tirada en un cajón?</h4>
+                    <p class="text-blue-100">Incluso si no prende, puede servir como parte de pago por repuestos.</p>
+                </div>
+                <a href="#contact" class="bg-white text-blue-700 px-8 py-3 rounded-full font-bold hover:bg-blue-50 transition whitespace-nowrap">
+                    Cotizar mi equipo viejo
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- CTA Section / Contacto -->
+    <div id="contact" class="bg-slate-900 text-white py-20 relative overflow-hidden">
+        <div class="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1597852074816-d933c7d2b988?q=80&w=2070&auto=format&fit=crop')] opacity-10 bg-cover bg-center"></div>
+        <div class="max-w-4xl mx-auto px-4 text-center relative z-10">
+            <h2 class="text-3xl md:text-4xl font-bold mb-6">Hablemos de tu actualización</h2>
+            <p class="text-slate-300 mb-10 text-lg max-w-2xl mx-auto">
+                Somos ONIVIO. Escribinos para contarnos qué equipo tenés y qué necesitás mejorar.
+            </p>
+            
+            <div class="flex flex-col gap-6 justify-center items-center">
+                <div class="flex flex-wrap gap-4 justify-center">
+                    <a href="mailto:juanmartinbarrientos@me.com" class="bg-blue-600 text-white px-8 py-3.5 rounded-full font-bold hover:bg-blue-500 transition shadow-lg flex items-center gap-2">
+                        <i data-lucide="mail" class="w-5 h-5"></i>
+                        Enviar Email
+                    </a>
+                    <!-- Botón de WhatsApp genérico para que completen el enlace -->
+                    <a href="https://wa.me/" target="_blank" class="bg-emerald-500 text-white px-8 py-3.5 rounded-full font-bold hover:bg-emerald-400 transition shadow-lg flex items-center gap-2">
+                        <i data-lucide="message-circle" class="w-5 h-5"></i>
+                        WhatsApp
+                    </a>
+                </div>
+                
+                <div class="mt-4 pt-6 border-t border-slate-700 w-full max-w-md">
+                    <p class="text-sm text-slate-400 mb-4">¿Ya acordaste un servicio? Accedé a los datos de pago:</p>
+                    <button onclick="togglePaymentModal()" class="w-full bg-transparent border-2 border-slate-600 text-slate-300 px-8 py-3 rounded-lg font-bold hover:bg-slate-800 hover:text-white hover:border-slate-500 transition flex items-center justify-center gap-2">
+                        <i data-lucide="wallet" class="w-5 h-5"></i>
+                        Ver Cuentas Bancarias / Digitales
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-slate-950 text-slate-400 py-12 border-t border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 flex flex-col md:flex-row justify-between items-center gap-6">
+            <div class="text-center md:text-left">
+                <h3 class="text-white font-bold text-xl">ONIVIO</h3>
+                <p class="text-sm mt-1">Recuperación y optimización de hardware IT.</p>
+            </div>
+            <div class="flex gap-4">
+                <a href="mailto:juanmartinbarrientos@me.com" class="hover:text-white transition"><i data-lucide="mail" class="w-5 h-5"></i></a>
+                <a href="#" class="hover:text-white transition"><i data-lucide="instagram" class="w-5 h-5"></i></a>
+                <a href="#" class="hover:text-white transition"><i data-lucide="linkedin" class="w-5 h-5"></i></a>
+            </div>
+            <div class="text-sm">
+                &copy; 2025 ONIVIO. Todos los derechos reservados.
+            </div>
+        </div>
+    </footer>
+
+    <!-- MODAL DE PAGOS (Mantenido Original) -->
+    <div id="paymentModal" class="modal-backdrop fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/80 backdrop-blur-sm p-4">
+        <div class="modal-content bg-white w-full max-w-lg rounded-2xl shadow-2xl overflow-hidden relative border border-slate-200">
+            <div class="bg-slate-50 p-6 border-b border-slate-100 flex justify-between items-center">
+                <div class="flex items-center gap-3">
+                    <div class="bg-blue-100 p-2 rounded-lg">
+                        <i data-lucide="wallet" class="text-blue-600 w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-bold text-slate-900">Portal de Pagos</h3>
+                        <p class="text-xs text-slate-500">ONIVIO Servicios IT</p>
+                    </div>
+                </div>
+                <button onclick="togglePaymentModal()" class="text-slate-400 hover:text-slate-600 transition p-2 rounded-full hover:bg-slate-200">
+                    <i data-lucide="x" class="w-6 h-6"></i>
+                </button>
+            </div>
+            <div class="p-8 space-y-6">
+                <p class="text-slate-600 text-sm mb-4">
+                    Seleccione su método de pago preferido. Copie los datos a continuación para realizar la transferencia.
+                </p>
+                <!-- PayPal -->
+                <div class="bg-blue-50/50 rounded-xl p-4 border border-blue-100 transition hover:border-blue-300 group">
+                    <div class="flex items-start justify-between mb-2">
+                        <div class="flex items-center gap-2">
+                            <span class="font-bold text-blue-900">PayPal</span>
+                            <span class="text-xs bg-blue-100 text-blue-600 px-2 py-0.5 rounded-full font-medium">Internacional</span>
+                        </div>
+                        <i data-lucide="globe" class="text-blue-300 w-5 h-5 group-hover:text-blue-500 transition"></i>
+                    </div>
+                    <div class="flex items-center gap-2 bg-white p-3 rounded-lg border border-blue-100 shadow-sm mt-2">
+                        <code id="paypalEmail" class="text-sm font-mono text-slate-700 flex-grow truncate">juanmartinbarrientos@me.com</code>
+                        <button onclick="copyText('paypalEmail', this)" class="text-blue-600 hover:text-blue-800 text-xs font-bold uppercase px-3 py-1.5 rounded hover:bg-blue-50 transition">
+                            Copiar
+                        </button>
+                    </div>
+                </div>
+                <!-- Mercado Pago -->
+                <div class="bg-sky-50/50 rounded-xl p-4 border border-sky-100 transition hover:border-sky-300 group">
+                    <div class="flex items-start justify-between mb-2">
+                        <div class="flex items-center gap-2">
+                            <span class="font-bold text-slate-900">Mercado Pago</span>
+                            <span class="text-xs bg-sky-100 text-sky-600 px-2 py-0.5 rounded-full font-medium">Argentina</span>
+                        </div>
+                        <i data-lucide="smartphone" class="text-sky-300 w-5 h-5 group-hover:text-sky-500 transition"></i>
+                    </div>
+                    <div class="flex items-center gap-2 bg-white p-3 rounded-lg border border-sky-100 shadow-sm mt-2">
+                        <span class="text-xs text-slate-400 font-medium mr-1">Alias:</span>
+                        <code id="mpAlias" class="text-sm font-mono text-slate-700 flex-grow">juanmartinbarrientos</code>
+                        <button onclick="copyText('mpAlias', this)" class="text-sky-600 hover:text-sky-800 text-xs font-bold uppercase px-3 py-1.5 rounded hover:bg-sky-50 transition">
+                            Copiar
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div class="bg-slate-50 px-8 py-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="lock" class="w-3 h-3"></i> Transacción segura
+                </div>
+                <span>Enviar comprobante por WhatsApp/Email</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Initialize Icons & Scripts -->
+    <script>
+        lucide.createIcons();
+
+        // Lógica del Modal de Pagos
+        function togglePaymentModal() {
+            const modal = document.getElementById('paymentModal');
+            const body = document.body;
+            
+            if (modal.classList.contains('active')) {
+                modal.classList.remove('active');
+                body.classList.remove('modal-open');
+            } else {
+                modal.classList.add('active');
+                body.classList.add('modal-open');
+            }
+        }
+
+        // Lógica del Menú Móvil
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobileMenu');
+            if (menu.classList.contains('hidden')) {
+                menu.classList.remove('hidden');
+            } else {
+                menu.classList.add('hidden');
+            }
+        }
+
+        // Cerrar modal al hacer clic fuera del contenido
+        document.getElementById('paymentModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                togglePaymentModal();
+            }
+        });
+
+        // Función de Copiado con Feedback visual
+        function copyText(elementId, btnElement) {
+            const textToCopy = document.getElementById(elementId).innerText;
+            const originalText = btnElement.innerText;
+            const textArea = document.createElement("textarea");
+            textArea.value = textToCopy;
+            document.body.appendChild(textArea);
+            textArea.select();
+            
+            try {
+                document.execCommand('copy');
+                btnElement.innerText = "¡Copiado!";
+                btnElement.classList.remove('text-blue-600', 'text-sky-600');
+                btnElement.classList.add('text-emerald-600');
+                setTimeout(() => {
+                    btnElement.innerText = originalText;
+                    btnElement.classList.remove('text-emerald-600');
+                    if(elementId === 'paypalEmail') btnElement.classList.add('text-blue-600');
+                    else btnElement.classList.add('text-sky-600');
+                }, 2000);
+            } catch (err) {
+                console.error('Error al copiar', err);
+            }
+            document.body.removeChild(textArea);
+        }
+    </script>
+</body>
+</html>
